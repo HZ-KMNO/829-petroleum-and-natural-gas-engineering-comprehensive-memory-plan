@@ -58,8 +58,8 @@ export function AppShell({ activeView, onChangeView, children, stats, profile, o
         </nav>
         <div className="sidebar-progress">
           <div className="sidebar-progress-row">
-            <span>30 天计划</span>
-            <strong>{stats.daysLeft} 天</strong>
+            <span>学习进度</span>
+            <strong>{stats.percent}%</strong>
           </div>
           <div className="progress-track"><span style={{ width: `${stats.percent}%` }} /></div>
           <p>{stats.started} / {stats.total} 题已开始</p>

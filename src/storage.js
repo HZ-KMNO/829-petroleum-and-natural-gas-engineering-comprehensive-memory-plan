@@ -118,12 +118,10 @@ export function defaultState() {
     priorities: {},
     history: {},
     dailyTargets: {},
+    // Only the record start date is kept: the app no longer asks for an exam
+    // date or a default question count.
     settings: {
       startDate: toDateKey(),
-      examDate: toDateKey(addDays(new Date(), 30)),
-      dailyNew: 20,
-      autoDailyNew: true,
-      defaultDailyTarget: 40,
     },
     migrations: {},
   };
@@ -196,7 +194,6 @@ export function normalizeStudyState(value) {
   const base = defaultState();
   const source = isRecord(value) ? value : {};
   const settings = isRecord(source.settings) ? source.settings : {};
-  const dailyNew = nonNegativeInteger(settings.dailyNew, base.settings.dailyNew);
 
   return {
     ...base,
@@ -206,17 +203,10 @@ export function normalizeStudyState(value) {
     priorities: normalizePriorities(source.priorities),
     history: normalizeHistory(source.history),
     dailyTargets: normalizeDailyTargets(source.dailyTargets),
+    // Settings from older saves (examDate, dailyNew, defaultDailyTarget) are
+    // dropped here rather than carried forward as unused state.
     settings: {
-      ...base.settings,
-      ...settings,
       startDate: typeof settings.startDate === 'string' ? settings.startDate : base.settings.startDate,
-      examDate: typeof settings.examDate === 'string' ? settings.examDate : base.settings.examDate,
-      dailyNew: Math.max(1, dailyNew),
-      autoDailyNew: typeof settings.autoDailyNew === 'boolean' ? settings.autoDailyNew : base.settings.autoDailyNew,
-      defaultDailyTarget: Math.min(369, Math.max(1, nonNegativeInteger(
-        settings.defaultDailyTarget,
-        base.settings.defaultDailyTarget,
-      ))),
     },
     migrations: isRecord(source.migrations) ? source.migrations : {},
   };

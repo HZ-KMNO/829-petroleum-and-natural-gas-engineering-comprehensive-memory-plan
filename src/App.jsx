@@ -6,7 +6,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { StatsPage } from './pages/StatsPage';
 import { AuthPage } from './pages/AuthPage';
 import { DailyGoalPage } from './pages/DailyGoalPage';
-import { buildDailyPlan, DAILY_QUESTION_LIMIT, daysBetween, gradeQuestion, toDateKey } from './scheduler';
+import { buildDailyPlan, DAILY_QUESTION_LIMIT, gradeQuestion, toDateKey } from './scheduler';
 import { useProfiles, useStudyState } from './storage';
 
 export default function App() {
@@ -50,12 +50,19 @@ function StudyWorkspace({ profile, onSwitchProfile }) {
     () => buildDailyPlan(questions, state.progress, remainingToday, new Date(), priorities),
     [priorities, questions, remainingToday, state.progress],
   );
+  // Pre-fills today's goal with the most recent target the player chose, so the
+  // prompt remembers the pace without a setting to maintain.
+  const lastDailyTarget = useMemo(() => {
+    const entries = Object.entries(state.dailyTargets ?? {})
+      .filter(([date]) => date <= todayKey)
+      .sort(([left], [right]) => left.localeCompare(right));
+    return entries.length ? entries[entries.length - 1][1] : null;
+  }, [state.dailyTargets, todayKey]);
 
   const setTodayTarget = (target) => {
     setState((current) => ({
       ...current,
       dailyTargets: { ...(current.dailyTargets ?? {}), [todayKey]: target },
-      settings: { ...current.settings, defaultDailyTarget: target },
     }));
     setEditingDailyTarget(false);
   };
@@ -125,7 +132,6 @@ function StudyWorkspace({ profile, onSwitchProfile }) {
     started,
     mastered,
     mistakes,
-    daysLeft: Math.max(0, daysBetween(new Date(), state.settings.examDate)),
     percent: questions.length ? Math.round(started / questions.length * 100) : 0,
   };
 
@@ -136,7 +142,7 @@ function StudyWorkspace({ profile, onSwitchProfile }) {
     <AppShell activeView={view} onChangeView={setView} stats={shellStats} profile={profile} onSwitchProfile={onSwitchProfile}>
       {view === 'today' && !focusedQuestion && (dailyTarget == null || editingDailyTarget) && (
         <DailyGoalPage
-          initialValue={dailyTarget ?? state.settings.defaultDailyTarget ?? DAILY_QUESTION_LIMIT}
+          initialValue={dailyTarget ?? lastDailyTarget ?? DAILY_QUESTION_LIMIT}
           completed={todayReviewed}
           maximum={questions.length}
           editing={editingDailyTarget}

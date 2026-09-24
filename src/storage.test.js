@@ -15,26 +15,38 @@ describe('study state normalization', () => {
     expect(state.priorities).toEqual({});
     expect(state.history).toEqual({});
     expect(state.dailyTargets).toEqual({});
-    expect(state.settings.dailyNew).toBe(20);
-    expect(state.settings.defaultDailyTarget).toBe(40);
+    expect(state.settings.startDate).toMatch(/^\d{4}-\d{2}-\d{2}$/u);
     expect(state.migrations).toEqual({});
   });
 
-  it('normalizes saved daily targets and their default', () => {
+  it('drops the exam date and question-count settings removed in 1.1.3', () => {
+    const state = normalizeStudyState({
+      settings: {
+        startDate: '2026-09-08',
+        examDate: '2026-10-20',
+        dailyNew: 20,
+        autoDailyNew: true,
+        defaultDailyTarget: 50,
+      },
+    });
+
+    expect(Object.keys(state.settings)).toEqual(['startDate']);
+    expect(state.settings.startDate).toBe('2026-09-08');
+  });
+
+  it('normalizes saved daily targets', () => {
     const state = normalizeStudyState({
       dailyTargets: {
         '2026-09-14': '32',
         '2026-09-15': 500,
         invalid: 12,
       },
-      settings: { defaultDailyTarget: 0 },
     });
 
     expect(state.dailyTargets).toEqual({
       '2026-09-14': 32,
       '2026-09-15': 369,
     });
-    expect(state.settings.defaultDailyTarget).toBe(1);
   });
 
   it('normalizes missing and non-numeric review counters', () => {

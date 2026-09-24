@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   buildDailyPlan,
   buildTodayQueue,
-  dailyTarget,
   gradeQuestion,
   questionWorkload,
   toDateKey,
@@ -139,11 +138,6 @@ describe('daily review planning', () => {
 
   it('counts image questions as additional learning workload', () => {
     expect(questionWorkload(question(1, 20, true))).toBe(100);
-  });
-
-  it('reserves consolidation days when recommending a daily target', () => {
-    const target = dailyTarget(369, 369, new Date('2026-10-01'), new Date('2026-09-01'), 5);
-    expect(target).toBe(22);
   });
 
   it('formats local dates without UTC drift', () => {

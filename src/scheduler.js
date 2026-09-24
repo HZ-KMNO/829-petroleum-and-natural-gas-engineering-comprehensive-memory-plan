@@ -287,11 +287,3 @@ export function buildDailyPlan(questions, progress, dailyLimit = DAILY_QUESTION_
 export function buildTodayQueue(questions, progress, dailyLimit = DAILY_QUESTION_LIMIT, today = new Date(), priorities = {}) {
   return buildDailyPlan(questions, progress, dailyLimit, today, priorities).queue;
 }
-
-export function dailyTarget(total, unseen, examDate, today = new Date(), dueCount = 0) {
-  const remainingDays = Math.max(1, daysBetween(today, examDate));
-  const consolidationDays = Math.max(3, Math.min(10, Math.ceil(remainingDays * 0.25)));
-  const learningDays = Math.max(1, remainingDays - consolidationDays);
-  const newQuestions = Math.ceil(unseen / learningDays);
-  return Math.min(total, Math.max(1, dueCount + newQuestions));
-}
