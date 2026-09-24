@@ -96,10 +96,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .review-page {
   --review-font-size: 16px;
   --review-line-height: 1.8;
-  /* Keeps the action buttons off the very bottom edge, where they are awkward to
-     reach and easier to mis-click. On short screens the question area yields the
-     space instead of pushing the buttons down. */
-  --review-bottom-inset: clamp(28px, 6vh, 56px);
+  /* Breathing room above the bottom of the window. The card above absorbs it, so
+     the action buttons land low enough to sit under the thumb but never against
+     the window edge. */
+  --review-bottom-inset: clamp(28px, 15vh, 140px);
 }
 .review-page .session-progress { margin-bottom: 12px; }
 .review-page .review-surface { margin-bottom: 10px; display: flex; flex-direction: column; }
@@ -333,16 +333,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .settings-section:last-of-type { border-bottom: 1px solid var(--border-strong); }
 .settings-section h2 { margin: 0 0 6px; font-size: 15px; }
 .settings-section p { margin: 0; color: var(--muted); font-size: 12px; }
-.settings-section input[type="date"], .settings-section input[type="number"] { height: 40px; border: 1px solid var(--border-strong); border-radius: 5px; background: #fff; padding: 0 11px; }
-.settings-section input[type="number"] { width: 72px; }
-.settings-section input:disabled { color: #919b97; background: #edf0ee; }
-.fixed-setting-value { color: var(--accent-dark); font-size: 16px; }
-.setting-control, .backup-actions { display: flex; align-items: center; gap: 14px; }
-.toggle-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
-.toggle-row input { accent-color: var(--accent); width: 17px; height: 17px; }
+.backup-actions { display: flex; align-items: center; gap: 14px; }
 .secondary-button { min-height: 38px; padding: 0 13px; border: 1px solid var(--border-strong); background: #fff; border-radius: 5px; display: flex; align-items: center; gap: 7px; cursor: pointer; font-size: 12px; font-weight: 700; }
 .secondary-button:hover { border-color: var(--accent); color: var(--accent); }
-.settings-message { color: var(--accent); font-size: 12px; text-align: right; }
+.settings-message { margin: 14px 0 0; color: var(--accent); font-size: 12px; text-align: right; }
 
 .mobile-header, .bottom-nav { display: none; }
 .app-loading, .app-error { min-height: 100vh; display: grid; place-content: center; justify-items: center; color: var(--muted); }
@@ -421,10 +415,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   .review-page .reveal-button,
   .review-page .grade-bar,
   .review-page .review-plan-summary { flex: 0 0 auto; }
-  /* A fixed canvas: tall enough to feel substantial, short enough that the action
-     buttons always land within comfortable reach. Content taller than the card
-     scrolls inside it, so every question presents the same shape. */
-  .review-page .review-surface { flex: 0 0 auto; height: min(400px, 56vh); min-height: 0; }
+  /* The question card takes every pixel the header and the action bar leave it,
+     which is what gives the question the most room. It only scrolls once its own
+     content is taller than that. */
+  .review-page .review-surface { flex: 1 1 auto; min-height: 0; }
   .review-page .completion-panel { flex: 1 1 auto; min-height: 0; }
 }
 
@@ -456,8 +450,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   .primary-nav { margin-top: 0; }
   .main-content { margin-left: 0; min-height: 0; height: calc(100vh - 120px); overflow-y: auto; }
   /* Below this width the review page scrolls with the page again, so the action
-     bar only needs to clear the fixed bottom navigation. */
-  .review-page { padding-top: 14px; }
+     bar only needs to clear the fixed bottom navigation. The desktop bottom inset
+     is not used here. */
+  .review-page { padding-top: 14px; padding-bottom: 0; --review-bottom-inset: 0px; }
   .review-page .review-header { margin-bottom: 10px; }
   .review-page .session-progress { margin-bottom: 10px; }
   .review-page .review-surface { padding: 20px 17px; }
@@ -494,8 +489,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   .activity-grid { gap: 3px; }
   .distribution-legend { flex-wrap: wrap; gap: 12px 20px; }
   .settings-section { align-items: flex-start; flex-direction: column; padding: 20px 0; }
-  .settings-section > input, .setting-control, .backup-actions { align-self: stretch; }
-  .setting-control { justify-content: space-between; }
+  .backup-actions { align-self: stretch; }
   .backup-actions button { flex: 1; justify-content: center; }
   .bottom-nav { position: fixed; inset: auto 0 0; height: 62px; display: grid; grid-template-columns: repeat(4, 1fr); background: rgba(255,255,255,.97); border-top: 1px solid var(--border); z-index: 25; }
   .bottom-nav button { border: 0; background: transparent; color: #7a8581; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; cursor: pointer; }
