@@ -4,6 +4,8 @@
 
 # 829 记忆计划
 
+**简体中文** ｜ [English](README.en.md)
+
 「829 记忆计划」是面向《石油与天然气工程综合》备考的 Windows 桌面记忆工具。
 它将 369 道题、3301 个人工设计的挖空和 36 个公式或示意图片组织为主动回忆、
 间隔复习和错题再练流程，并内置 344 道历年真题/模拟卷/教材补充客观题用于刷题。
@@ -201,12 +203,14 @@ desktop-app-v1.5.0/829-memory-plan-1.5.0-setup.exe
 ├─ electron/main.cjs              # Electron 主进程、资源协议和固定存档路径
 ├─ public/
 │  ├─ data/questions.json       # v6 语义挖空题库
+│  ├─ data/objective-questions.json # 344 道判断/选择客观题与教材依据
 │  ├─ media/                    # 公式和示意图片
 │  └─ app-icon.*                # 应用和 Windows 快捷方式图标
 ├─ src/
 │  ├─ components/               # 通用界面、题目渲染和错误边界
-│  ├─ pages/                    # 玩家、今日复习、题库、挖空册、统计和设置
+│  ├─ pages/                    # 玩家、今日复习、题库、挖空册、刷题、统计和设置
 │  ├─ clozeBook.js              # 挖空册的挖空键、筛选和统计辅助
+│  ├─ objectiveQuiz.js          # 刷题的筛选、判分、错题和统计辅助
 │  ├─ profiles.js               # 玩家资料校验与恢复
 │  ├─ scheduler.js              # 队列与间隔复习规则
 │  └─ storage.js                # 存档、备份和题号迁移
