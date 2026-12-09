@@ -34,6 +34,49 @@ describe('study state normalization', () => {
     expect(state.settings.startDate).toBe('2026-09-08');
   });
 
+  it('keeps only valid cloze book reveal records', () => {
+    const state = normalizeStudyState({
+      clozeBook: {
+        blanks: {
+          1: ['1:0', '1:0', 'bad', 2],
+          999: ['0:0'],
+          2: 'broken',
+        },
+        images: {
+          9: [2, 2, -1, 'x'],
+          0: [1],
+        },
+      },
+    });
+
+    expect(state.clozeBook.blanks).toEqual({ 1: ['1:0'] });
+    expect(state.clozeBook.images).toEqual({ 9: [2] });
+  });
+
+  it('defaults the cloze book for saves written before the feature', () => {
+    expect(normalizeStudyState({}).clozeBook).toEqual({ blanks: {}, images: {} });
+  });
+
+  it('normalizes objective quiz records and defaults them for older saves', () => {
+    expect(normalizeStudyState({}).objectiveQuiz).toEqual({ stats: {}, wrong: [] });
+
+    const state = normalizeStudyState({
+      objectiveQuiz: {
+        stats: {
+          '2025-tf-01': { attempts: 2, correct: 1, wrong: 1, lastCorrect: false },
+          '2025-tf-02': { attempts: 0, correct: 0, wrong: 0 },
+          'BAD': { attempts: 1 },
+        },
+        wrong: ['2025-tf-01', '2025-tf-02', 'BAD', 3],
+      },
+    });
+
+    expect(state.objectiveQuiz).toEqual({
+      stats: { '2025-tf-01': { attempts: 2, correct: 1, wrong: 1, lastCorrect: false } },
+      wrong: ['2025-tf-01'],
+    });
+  });
+
   it('normalizes saved daily targets', () => {
     const state = normalizeStudyState({
       dailyTargets: {
@@ -122,3 +165,4 @@ describe('study state normalization', () => {
     expect(state.priorities).toEqual({ 42: 'A', 43: 'B', 227: 'C' });
   });
 });
+

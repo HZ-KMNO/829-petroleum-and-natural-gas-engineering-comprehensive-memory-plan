@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronLeft, Eye, Gauge, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { chapterLabel } from '../clozeBook';
 import { QuestionContent } from '../components/QuestionContent';
 import { questionTypeLabel } from '../questionTypes';
 
@@ -82,7 +83,7 @@ export function ReviewPage({ queue, plan, focusedQuestion, onClearFocus, onGrade
         <div className="review-meta">
           <h1 className="question-number">第 {active.id} 题</h1>
           <span className="chapter-label">
-            第 {active.chapter?.number ?? 0} 章 · {active.chapter?.title ?? '综合题'} · {questionTypeLabel(active.category)}
+            {chapterLabel(active.chapter)} · {active.chapter?.title ?? '综合题'} · {questionTypeLabel(active.category)}
           </span>
           <select
             aria-label="题目级别"

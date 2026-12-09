@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AppShell } from './components/AppShell';
+import { ClozeBookPage } from './pages/ClozeBookPage';
 import { LibraryPage } from './pages/LibraryPage';
+import { ObjectivePracticePage } from './pages/ObjectivePracticePage';
 import { ReviewPage } from './pages/ReviewPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { StatsPage } from './pages/StatsPage';
 import { AuthPage } from './pages/AuthPage';
 import { DailyGoalPage } from './pages/DailyGoalPage';
+import { recordObjectiveAnswer } from './objectiveQuiz';
 import { buildDailyPlan, DAILY_QUESTION_LIMIT, gradeQuestion, toDateKey } from './scheduler';
 import { useProfiles, useStudyState } from './storage';
 
@@ -20,11 +23,14 @@ export default function App() {
 function StudyWorkspace({ profile, onSwitchProfile }) {
   const { username } = profile;
   const [questions, setQuestions] = useState([]);
+  const [objectiveQuestions, setObjectiveQuestions] = useState([]);
+  const [objectiveError, setObjectiveError] = useState('');
   const [loadError, setLoadError] = useState('');
   const [view, setView] = useState('today');
   const [focusedQuestion, setFocusedQuestion] = useState(null);
   const [focusedReturnView, setFocusedReturnView] = useState('library');
   const [libraryViewState, setLibraryViewState] = useState({ search: '', filter: 'all', category: 'all' });
+  const [clozeViewState, setClozeViewState] = useState({ search: '', chapter: 'all' });
   const [mistakesViewState, setMistakesViewState] = useState({ search: '', filter: 'mistakes', category: 'all' });
   const [editingDailyTarget, setEditingDailyTarget] = useState(false);
   const [state, setState] = useStudyState(username);
@@ -37,6 +43,16 @@ function StudyWorkspace({ profile, onSwitchProfile }) {
       })
       .then((data) => setQuestions(data.questions))
       .catch((error) => setLoadError(error.message));
+  }, []);
+
+  useEffect(() => {
+    fetch('/data/objective-questions.json')
+      .then((response) => {
+        if (!response.ok) throw new Error('客观题题库载入失败');
+        return response.json();
+      })
+      .then((data) => setObjectiveQuestions(Array.isArray(data.questions) ? data.questions : []))
+      .catch((error) => setObjectiveError(error.message));
   }, []);
 
   const todayKey = toDateKey();
@@ -114,6 +130,18 @@ function StudyWorkspace({ profile, onSwitchProfile }) {
     }));
   };
 
+  const handleObjectiveAnswer = (questionId, correct) => {
+    setState((current) => ({
+      ...current,
+      objectiveQuiz: recordObjectiveAnswer(current.objectiveQuiz, questionId, correct),
+    }));
+  };
+
+  const quizWrong = useMemo(() => {
+    const wrong = new Set(state.objectiveQuiz?.wrong ?? []);
+    return objectiveQuestions.filter((question) => wrong.has(question.id)).length;
+  }, [objectiveQuestions, state.objectiveQuiz]);
+
   const openQuestion = (question, returnView = 'library') => {
     setFocusedQuestion(question);
     setFocusedReturnView(returnView);
@@ -132,6 +160,7 @@ function StudyWorkspace({ profile, onSwitchProfile }) {
     started,
     mastered,
     mistakes,
+    quizWrong,
     percent: questions.length ? Math.round(started / questions.length * 100) : 0,
   };
 
@@ -164,6 +193,24 @@ function StudyWorkspace({ profile, onSwitchProfile }) {
         />
       )}
       {view === 'library' && <LibraryPage questions={questions} progress={state.progress} priorities={priorities} onOpenQuestion={(question) => openQuestion(question, 'library')} viewState={libraryViewState} onViewStateChange={(next) => setLibraryViewState((current) => ({ ...current, ...next }))} />}
+      {view === 'cloze' && (
+        <ClozeBookPage
+          questions={questions}
+          clozeBook={state.clozeBook}
+          onChangeClozeBook={(next) => setState((current) => ({ ...current, clozeBook: next }))}
+          initialSearch={clozeViewState.search}
+          initialChapter={clozeViewState.chapter}
+          onViewStateChange={(next) => setClozeViewState((current) => ({ ...current, ...next }))}
+        />
+      )}
+      {view === 'quiz' && (
+        <ObjectivePracticePage
+          questions={objectiveQuestions}
+          quiz={state.objectiveQuiz}
+          loadError={objectiveError}
+          onRecordAnswer={handleObjectiveAnswer}
+        />
+      )}
       {view === 'mistakes' && <LibraryPage questions={questions} progress={state.progress} priorities={priorities} onOpenQuestion={(question) => openQuestion(question, 'mistakes')} mistakesOnly viewState={mistakesViewState} onViewStateChange={(next) => setMistakesViewState((current) => ({ ...current, ...next }))} />}
       {view === 'stats' && <StatsPage questions={questions} progress={state.progress} history={state.history} />}
       {view === 'settings' && <SettingsPage state={state} onChange={setState} />}

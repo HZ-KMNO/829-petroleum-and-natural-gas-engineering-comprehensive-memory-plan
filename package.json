@@ -1,7 +1,7 @@
 {
   "name": "829-memory",
   "private": true,
-  "version": "1.1.3",
+  "version": "1.5.0",
   "description": "829 石油与天然气工程综合主动回忆与间隔复习桌面应用",
   "author": "HZ-KMNO",
   "main": "electron/main.cjs",
@@ -12,6 +12,7 @@
     "desktop": "electron .",
     "desktop:build": "pnpm build && electron-builder --win nsis",
     "audit:questions": "python tools/audit_question_bank.py",
+    "export:cloze": "python tools/export_cloze_html.py --pdf",
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run"
   },
@@ -45,7 +46,7 @@
       }
     ],
     "directories": {
-      "output": "desktop-app-v1.1.3"
+      "output": "desktop-app-v1.5.0"
     },
     "win": {
       "icon": "public/app-shortcut-icon-v3.ico",

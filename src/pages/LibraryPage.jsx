@@ -1,5 +1,6 @@
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { chapterLabel } from '../clozeBook';
 import { QuestionContent } from '../components/QuestionContent';
 import { questionTypeLabel, questionTypeOptions } from '../questionTypes';
 
@@ -82,7 +83,7 @@ export function LibraryPage({ questions, progress, priorities, onOpenQuestion, m
           return (
             <button className="question-row" onClick={() => onOpenQuestion(question)} key={question.id}>
               <span className="row-number"><i>{priorities[question.id] ?? 'B'}</i>{String(question.id).padStart(3, '0')}</span>
-              <div className="row-content"><div className="row-chapter">第 {question.chapter?.number ?? 0} 章 · {question.chapter?.title ?? '综合题'} · {questionTypeLabel(question.category)}</div><QuestionContent question={question} compact /></div>
+              <div className="row-content"><div className="row-chapter">{chapterLabel(question.chapter)} · {question.chapter?.title ?? '综合题'} · {questionTypeLabel(question.category)}</div><QuestionContent question={question} compact /></div>
               <span className={`status-text status-${status}`}>{status}</span>
             </button>
           );

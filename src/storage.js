@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { addDays, toDateKey } from './scheduler';
 import { addProfile, normalizeProfileStore } from './profiles';
+import { normalizeObjectiveQuiz } from './objectiveQuiz';
 
 // The QA build used a separate key in the same Electron user-data directory.
 // Keep it as a read-compatible source so reinstalling or launching a build
@@ -12,6 +13,7 @@ const STORAGE_KEY = typeof window !== 'undefined' && new URLSearchParams(window.
 const PROFILE_KEY = '829-memory-profiles-v1';
 const LEGACY_AUTH_KEY = '829-memory-auth-v1';
 const LEGACY_CLAIM_KEY = '829-memory-legacy-save-claimed-v1';
+const CURRENT_QUESTION_COUNT = 369;
 
 function userStorageKey(username) {
   return `${STORAGE_KEY}:user:${encodeURIComponent(username)}`;
@@ -118,6 +120,11 @@ export function defaultState() {
     priorities: {},
     history: {},
     dailyTargets: {},
+    // 挖空册 keeps its own reveal record per player: which blanks and formula
+    // images have already been shown. It is independent of the FSRS progress.
+    clozeBook: { blanks: {}, images: {} },
+    // 刷题 records per-question objective-quiz attempts and the current wrong set.
+    objectiveQuiz: { stats: {}, wrong: [] },
     // Only the record start date is kept: the app no longer asks for an exam
     // date or a default question count.
     settings: {
@@ -190,6 +197,40 @@ function normalizeDailyTargets(targets) {
   }));
 }
 
+function normalizeClozeReveal(collection) {
+  if (!isRecord(collection)) return {};
+  return Object.fromEntries(Object.entries(collection).flatMap(([id, keys]) => {
+    const questionId = Number(id);
+    if (!Number.isInteger(questionId) || questionId < 1 || questionId > CURRENT_QUESTION_COUNT) return [];
+    if (!Array.isArray(keys)) return [];
+    const normalized = [...new Set(keys.filter((key) => (
+      typeof key === 'string' && /^\d+:\d+$/u.test(key)
+    )))];
+    return normalized.length ? [[String(questionId), normalized]] : [];
+  }));
+}
+
+function normalizeClozeImages(collection) {
+  if (!isRecord(collection)) return {};
+  return Object.fromEntries(Object.entries(collection).flatMap(([id, indexes]) => {
+    const questionId = Number(id);
+    if (!Number.isInteger(questionId) || questionId < 1 || questionId > CURRENT_QUESTION_COUNT) return [];
+    if (!Array.isArray(indexes)) return [];
+    const normalized = [...new Set(indexes
+      .map((value) => Number(value))
+      .filter((value) => Number.isInteger(value) && value >= 0))];
+    return normalized.length ? [[String(questionId), normalized]] : [];
+  }));
+}
+
+export function normalizeClozeBook(value) {
+  const source = isRecord(value) ? value : {};
+  return {
+    blanks: normalizeClozeReveal(source.blanks),
+    images: normalizeClozeImages(source.images),
+  };
+}
+
 export function normalizeStudyState(value) {
   const base = defaultState();
   const source = isRecord(value) ? value : {};
@@ -203,6 +244,8 @@ export function normalizeStudyState(value) {
     priorities: normalizePriorities(source.priorities),
     history: normalizeHistory(source.history),
     dailyTargets: normalizeDailyTargets(source.dailyTargets),
+    clozeBook: normalizeClozeBook(source.clozeBook),
+    objectiveQuiz: normalizeObjectiveQuiz(source.objectiveQuiz),
     // Settings from older saves (examDate, dailyNew, defaultDailyTarget) are
     // dropped here rather than carried forward as unused state.
     settings: {
@@ -213,7 +256,6 @@ export function normalizeStudyState(value) {
 }
 
 const REMOVED_LEGACY_QUESTION_IDS = new Set([42, 43, 227]);
-const CURRENT_QUESTION_COUNT = 369;
 
 function legacyQuestionIdToCurrent(id) {
   const questionId = Number(id);

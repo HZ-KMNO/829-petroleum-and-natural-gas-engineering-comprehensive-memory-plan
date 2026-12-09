@@ -1,7 +1,9 @@
 import {
   BarChart3,
+  BookMarked,
   BookOpen,
   CalendarClock,
+  ListChecks,
   Menu,
   Settings,
   TriangleAlert,
@@ -13,10 +15,14 @@ import { ProfileAvatar } from './ProfileAvatar';
 const items = [
   { id: 'today', label: '今日复习', icon: CalendarClock },
   { id: 'library', label: '全部题库', icon: BookOpen },
+  { id: 'cloze', label: '挖空册', icon: BookMarked },
+  { id: 'quiz', label: '刷题', icon: ListChecks },
   { id: 'mistakes', label: '错题本', icon: TriangleAlert },
   { id: 'stats', label: '学习统计', icon: BarChart3 },
   { id: 'settings', label: '计划设置', icon: Settings },
 ];
+
+const mobileItems = items.slice(0, 5);
 
 export function AppShell({ activeView, onChangeView, children, stats, profile, onSwitchProfile }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -53,6 +59,7 @@ export function AppShell({ activeView, onChangeView, children, stats, profile, o
               <Icon size={19} />
               <span>{label}</span>
               {id === 'mistakes' && stats.mistakes > 0 && <span className="nav-count">{stats.mistakes}</span>}
+              {id === 'quiz' && stats.quizWrong > 0 && <span className="nav-count">{stats.quizWrong}</span>}
             </button>
           ))}
         </nav>
@@ -74,7 +81,7 @@ export function AppShell({ activeView, onChangeView, children, stats, profile, o
       <main className="main-content">{children}</main>
 
       <nav className="bottom-nav" aria-label="移动端导航">
-        {items.slice(0, 4).map(({ id, label, icon: Icon }) => (
+        {mobileItems.map(({ id, label, icon: Icon }) => (
           <button className={activeView === id ? 'active' : ''} onClick={() => navigate(id)} key={id}>
             <Icon size={19} />
             <span>{label.replace('全部', '')}</span>

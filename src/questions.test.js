@@ -6,12 +6,22 @@ const questionBySourceId = (sourceId) => (
 );
 
 describe('question bank v6', () => {
-  it('assigns every question to a chapter for review and library context', () => {
+  it('assigns every question to a textbook chapter for review and library context', () => {
     expect(questionBank.questions.every((question) => (
       question.chapter && Number.isInteger(question.chapter.number) && question.chapter.title
     ))).toBe(true);
-    expect(questionBank.questions.find((question) => question.id === 1).chapter.number).toBe(1);
-    expect(questionBank.questions.find((question) => question.id === 369).chapter.number).toBe(8);
+    const first = questionBank.questions.find((question) => question.id === 1);
+    const last = questionBank.questions.find((question) => question.id === 369);
+    expect(first.chapter.number).toBe(1);
+    expect(first.chapter.label).toBe('第一部分');
+    expect(last.chapter.number).toBe(6);
+    expect(last.chapter.label).toBe('第五部分');
+
+    const counts = {};
+    questionBank.questions.forEach((question) => {
+      counts[question.chapter.number] = (counts[question.chapter.number] ?? 0) + 1;
+    });
+    expect(counts).toEqual({ 1: 37, 2: 73, 3: 110, 4: 39, 5: 48, 6: 62 });
   });
 
   it('uses continuous display numbers while retaining original source ids', () => {

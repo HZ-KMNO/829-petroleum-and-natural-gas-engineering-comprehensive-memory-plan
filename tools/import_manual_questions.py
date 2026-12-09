@@ -171,6 +171,7 @@ def read_manual_rows():
             "prompt": row[indexes["题目提示"]] or "",
             "chapterNumber": int(row[indexes["章"]] or 0),
             "chapterTitle": row[indexes["章节名称"]] or "",
+            "partLabel": row[indexes["部分"]] if "部分" in indexes else "",
             "knowledgeTypes": [
                 TYPE_NAMES[item]
                 for item in str(row[indexes.get("知识类型", -1)] or "").split("、")
@@ -228,6 +229,8 @@ def main():
             "number": row["chapterNumber"],
             "title": row["chapterTitle"],
         }
+        if row["partLabel"]:
+            question["chapter"]["label"] = str(row["partLabel"]).strip()
         question["fillCount"] = sum(
             len(block.get("clozes", [])) for block in blocks if block["type"] == "paragraph"
         )
